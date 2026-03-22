@@ -1,9 +1,15 @@
 /// <reference types="cypress" />
-let token ="Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJhZG1pbkBiaWJsaW90ZWNhLmNvbSIsImlzQWRtaW4iOnRydWUsImlhdCI6MTc3MzU5MDQzNCwiZXhwIjoxNzczNjE5MjM0fQ.LyyVf_JNhmYgZp1bN79ttdTsp_cZV5dwUUo6L-356bg"
 
-describe(' Teste de api - Gestão de usuários ', () => {
+let token 
+beforeEach(() => {cy.geratoken("admin@biblioteca.com","admin123").then(tkn => {
+          token = tkn 
+        })
+  
+});
 
-    it('Deve listar usuários com suvesso ', () => {
+describe('GET Teste de api - Gestão de usuários ', () => {
+
+    it('Deve listar usuários com suCesso ', () => {
      cy.api({
       method: 'GET',
       url: 'users',
@@ -33,7 +39,7 @@ describe(' Teste de api - Gestão de usuários ', () => {
       expect(response.body.users[0]).to.have.property('email')
       })
     })
-  it('Deve listar um usuário com sucesso buscando por ID', () => {
+    it('Deve listar um usuário com sucesso buscando por ID', () => {
      cy.api({
       method: 'GET',
       url: 'users/2',
@@ -47,7 +53,7 @@ describe(' Teste de api - Gestão de usuários ', () => {
 
 })
 
-it('Deve listar usuário com sucesso usando filtro - parâmetros', () => {
+   it('Deve listar usuário com sucesso usando filtro - parâmetros', () => {
   cy.api({
     method: 'GET',
     url: 'users', 
@@ -71,7 +77,6 @@ it('Deve listar usuário com sucesso usando filtro - parâmetros', () => {
 
 })
  
-
 })
 
 describe('POST - Teste de API - Gestão de Usuários', () => {
@@ -81,8 +86,8 @@ describe('POST - Teste de API - Gestão de Usuários', () => {
       method: 'POST',
       url: 'users',
       body: {
-        name: "Maria Santos",
-        email: "jaue@email.com",
+        name: "Mauiia Santos",
+        email: "jae@email.com",
         password: "senha123"
       }
 
@@ -99,10 +104,10 @@ describe('POST - Teste de API - Gestão de Usuários', () => {
 describe('POST - Teste de API - Gestão de Usuários', () => {
 
   it('Deve cadastrar um usuário com sucesso', () => {
-    // cenário deixado vazio no slide
+    
   })
 
-  it.only('Deve validar usuário com email inválido', () => {
+  it('Deve validar usuário com email inválido', () => {
 
     cy.api({
       method: 'POST',
@@ -131,3 +136,52 @@ describe('POST - Teste de API - Gestão de Usuários', () => {
   })
 
 })
+
+describe('PUT -  Teste de api  - Gestão de usuários ', () => {
+  it(' Deve atualizar um usuário com sucesso', () => {
+    cy.api({
+      method: 'PUT',
+      url: 'users/3',
+      body: {
+        
+           name:"Jhonatan S. P.",
+           email: "jhon.novo@email.com",
+           password: "novaSenha123"
+             
+      }
+    }).should(response => {
+        expect(response.status).to.equal(200)
+        expect(response.body.mensage).to.equal("Usuário atualizado com sucesso.")
+    })
+    
+  it.only('Deve atualizar um usuário com sucesso de forma dinâmica', () => {
+  const email = `Jhonatan${Date.now()}@mail.com`
+
+  cy.cadastrarUsuario('Jhon P', email, 'senha1111').then((userId) => {
+    cy.log(userId)
+  })
+})
+  });
+
+
+  describe('Deve - Teste de Api - Gestão de Usuários', () => {
+    it('Deve excluir um usuário com sucesso ', () => {
+      cy.api({
+        method:'DELETE',
+        URL:'users/32',
+        headers:{'Authorization':token}
+      }).should ( response =>{
+        expect(response.status).to.equal(200)
+        expect(response.body.message).to.equal('Usuário removido com sucesso.')
+      })
+
+      it.only('Deve atualizar um usuário com sucessso de forma dinamica ', () => {
+        const email = `Jhonatan${Date.now()}@mail.com`
+
+         cy.cadastrarUsuario('Jhon P', email, 'senha1111').then((userId) => {
+         cy.log(userId)
+      });
+      
+    });
+  });
+}); })
